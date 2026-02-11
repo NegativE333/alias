@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Keys",
+  "description": "Keys is a privacy-first, offline text expander that works across the web.",
+  "version": "1.0.0",
+  "permissions": [
+    "storage",
+    "clipboardRead"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Keys",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_end",
+      "all_frames": true
+    }
+  ]
+}
+

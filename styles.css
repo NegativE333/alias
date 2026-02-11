@@ -1,0 +1,214 @@
+/* VARIABLES: The "Vercel/Monochrome" Palette */
+:root {
+  --bg: #000000;           /* Pure Black */
+  --surface: #000000;      /* Surface is also black */
+  --border: #333333;       /* Dark Grey Borders */
+  --border-focus: #ffffff; /* White Focus */
+  --text-main: #ffffff;    /* Pure White Text */
+  --text-muted: #666666;   /* Grey Text */
+  --text-dim: #444444;     /* Placeholder Text */
+  
+  --font: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  width: 350px;
+  min-height: 480px;
+  background-color: var(--bg);
+  color: var(--text-main);
+  font-family: var(--font);
+  font-size: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border); /* Outer border for pop-out feel */
+}
+
+.layout {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* HEADER */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.icon { font-size: 16px; line-height: 1; }
+
+.status {
+  font-size: 10px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  background: var(--text-main);
+  border-radius: 50%;
+}
+
+/* INPUT ZONE */
+.input-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+label {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+input, textarea {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  padding: 12px;
+  font-family: var(--font);
+  font-size: 13px;
+  outline: none;
+  border-radius: 4px; /* Slight radius */
+  transition: all 0.2s;
+  resize: none;
+}
+
+input:focus, textarea:focus {
+  border-color: var(--border-focus);
+}
+
+input::placeholder, textarea::placeholder { color: var(--text-dim); }
+
+/* ACTION BUTTON */
+.btn-action {
+  background: var(--text-main);
+  color: var(--bg);
+  border: none;
+  padding: 12px;
+  border-radius: 4px;
+  font-family: var(--font);
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: opacity 0.2s;
+}
+
+.btn-action:hover { opacity: 0.9; }
+.key-hint { opacity: 0.5; }
+
+/* REGISTRY LIST */
+.list-label {
+  font-size: 10px;
+  color: var(--text-muted);
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.registry-list {
+  max-height: 180px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Scrollbar */
+.registry-list::-webkit-scrollbar { width: 4px; }
+.registry-list::-webkit-scrollbar-thumb { background: var(--border); }
+
+/* LIST ITEMS */
+.macro-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-bottom: 1px dashed var(--border);
+}
+
+.macro-item:hover .macro-shortcut {
+  text-decoration: underline;
+}
+
+.macro-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 85%;
+}
+
+.macro-shortcut {
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.macro-expansion {
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.macro-delete {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-family: var(--font);
+  cursor: pointer;
+  font-size: 14px;
+  padding: 0 4px;
+  transition: color 0.2s;
+}
+
+.macro-delete:hover { color: #ff0000; }
+
+/* FOOTER */
+footer {
+  margin-top: auto;
+  text-align: right;
+}
+
+.btn-text {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-family: var(--font);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.btn-text:hover { color: var(--text-muted); text-decoration: line-through; }
+
+/* EMPTY STATE */
+.empty-state {
+  color: var(--text-dim);
+  padding: 20px 0;
+  font-style: italic;
+  text-align: center;
+}

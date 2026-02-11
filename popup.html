@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alias</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="layout">
+    
+    <header>
+      <div class="brand">
+        <span class="icon">➜</span>
+        <span>ALIAS</span>
+      </div>
+      <div class="status">
+        <span class="dot"></span>
+        <span id="macroCount">0</span> KEYS
+      </div>
+    </header>
+
+    <form id="addMacroForm" class="input-zone">
+      
+      <div class="field">
+        <label>SHORTCUT</label>
+        <input type="text" id="shortcutInput" placeholder="/cmd" autocomplete="off" spellcheck="false">
+      </div>
+
+      <div class="field">
+        <label>EXPANSION</label>
+        <textarea id="expansionInput" rows="1" placeholder="Text to expand..." spellcheck="false"></textarea>
+      </div>
+
+      <button type="submit" class="btn-action">
+        <span>BIND KEY</span>
+        <span class="key-hint">↵</span>
+      </button>
+
+    </form>
+
+    <div class="list-label">REGISTRY</div>
+    
+    <div id="macrosList" class="registry-list">
+      </div>
+
+    <footer>
+      <button id="clearAllBtn" class="btn-text">RESET_DATA</button>
+    </footer>
+
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
