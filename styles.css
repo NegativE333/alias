@@ -132,6 +132,13 @@ input, textarea {
   resize: none;
 }
 
+#expansionInput {
+  min-height: calc(13px * 1 + 24px); /* 1 row: line-height + padding */
+  max-height: calc(13px * 4 + 24px); /* 3 rows: line-height * 3 + padding */
+  overflow-y: auto;
+  line-height: 1.4;
+}
+
 input:focus, textarea:focus {
   border-color: var(--border-focus);
 }

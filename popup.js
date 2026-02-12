@@ -128,6 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
       saveMacros(next, () => {
         shortcutInput.value = '';
         expansionInput.value = '';
+        expansionInput.style.height = 'auto';
         shortcutInput.focus();
       });
       return;
@@ -137,6 +138,7 @@ document.addEventListener('DOMContentLoaded', () => {
     saveMacros(next, () => {
       shortcutInput.value = '';
       expansionInput.value = '';
+      expansionInput.style.height = 'auto';
       shortcutInput.focus();
     });
   });
@@ -199,9 +201,32 @@ document.addEventListener('DOMContentLoaded', () => {
     textarea.selectionStart = newPos;
     textarea.selectionEnd = newPos;
     
+    // Auto-resize after insertion
+    autoResizeTextarea(textarea);
+    
     // Trigger input event for any listeners
     textarea.dispatchEvent(new Event('input', { bubbles: true }));
   }
+
+  // Auto-resize textarea (1-3 rows)
+  function autoResizeTextarea(textarea) {
+    // Reset height to auto to get accurate scrollHeight
+    textarea.style.height = 'auto';
+    
+    // Calculate max height for 3 rows (line-height * 3 + padding)
+    const lineHeight = parseFloat(getComputedStyle(textarea).lineHeight) || 18.2; // 13px * 1.4
+    const padding = 24; // 12px top + 12px bottom
+    const maxHeight = lineHeight * 3 + padding;
+    
+    // Set height based on content, but cap at maxHeight
+    const scrollHeight = textarea.scrollHeight;
+    textarea.style.height = Math.min(scrollHeight, maxHeight) + 'px';
+  }
+
+  // Auto-resize expansion input on input
+  expansionInput.addEventListener('input', () => {
+    autoResizeTextarea(expansionInput);
+  });
 
   // Initial load
   loadMacros();
