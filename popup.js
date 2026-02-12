@@ -5,8 +5,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const expansionInput = document.getElementById('expansionInput');
   const addMacroForm = document.getElementById('addMacroForm');
   const clearAllBtn = document.getElementById('clearAllBtn');
+  const recordToggle = document.getElementById('recordToggle');
 
   let macros = [];
+  let isRecording = false;
 
   // Load macros from storage
   function loadMacros() {
@@ -126,6 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
       saveMacros(next, () => {
         shortcutInput.value = '';
         expansionInput.value = '';
+        expansionInput.style.height = 'auto';
         shortcutInput.focus();
       });
       return;
@@ -135,6 +138,7 @@ document.addEventListener('DOMContentLoaded', () => {
     saveMacros(next, () => {
       shortcutInput.value = '';
       expansionInput.value = '';
+      expansionInput.style.height = 'auto';
       shortcutInput.focus();
     });
   });
@@ -153,12 +157,75 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Enter in expansion submits the form (Shift+Enter allowed for newline if needed)
+  // Recording toggle
+  if (recordToggle) {
+    recordToggle.addEventListener('change', (e) => {
+      isRecording = e.target.checked;
+    });
+  }
+
+  // Handle special keys in expansion field when recording
   expansionInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      addMacroForm.requestSubmit();
+    // If recording is ON, handle Tab and Enter specially
+    if (isRecording) {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        insertTextAtCursor(expansionInput, '{{tab}}');
+        return;
+      }
+      
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        insertTextAtCursor(expansionInput, '{{enter}}');
+        return;
+      }
+    } else {
+      // Normal behavior when not recording
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        addMacroForm.requestSubmit();
+      }
     }
+  });
+
+  // Helper function to insert text at cursor position
+  function insertTextAtCursor(textarea, text) {
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const value = textarea.value;
+    
+    textarea.value = value.substring(0, start) + text + value.substring(end);
+    
+    // Move cursor after inserted text
+    const newPos = start + text.length;
+    textarea.selectionStart = newPos;
+    textarea.selectionEnd = newPos;
+    
+    // Auto-resize after insertion
+    autoResizeTextarea(textarea);
+    
+    // Trigger input event for any listeners
+    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  // Auto-resize textarea (1-3 rows)
+  function autoResizeTextarea(textarea) {
+    // Reset height to auto to get accurate scrollHeight
+    textarea.style.height = 'auto';
+    
+    // Calculate max height for 3 rows (line-height * 3 + padding)
+    const lineHeight = parseFloat(getComputedStyle(textarea).lineHeight) || 18.2; // 13px * 1.4
+    const padding = 24; // 12px top + 12px bottom
+    const maxHeight = lineHeight * 3 + padding;
+    
+    // Set height based on content, but cap at maxHeight
+    const scrollHeight = textarea.scrollHeight;
+    textarea.style.height = Math.min(scrollHeight, maxHeight) + 'px';
+  }
+
+  // Auto-resize expansion input on input
+  expansionInput.addEventListener('input', () => {
+    autoResizeTextarea(expansionInput);
   });
 
   // Initial load

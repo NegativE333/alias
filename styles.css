@@ -79,10 +79,43 @@ header {
   gap: 8px;
 }
 
+.field-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
 label {
   font-size: 10px;
   color: var(--text-muted);
   font-weight: 600;
+}
+
+.toggle-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  margin: 0;
+}
+
+.toggle-text {
+  font-size: 10px;
+  color: var(--text-dim);
+  font-weight: 600;
+  transition: color 0.2s;
+}
+
+#recordToggle {
+  width: auto;
+  height: auto;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+#recordToggle:checked + .toggle-text {
+  color: var(--text-main);
 }
 
 input, textarea {
@@ -97,6 +130,13 @@ input, textarea {
   border-radius: 4px; /* Slight radius */
   transition: all 0.2s;
   resize: none;
+}
+
+#expansionInput {
+  min-height: calc(13px * 1 + 24px); /* 1 row: line-height + padding */
+  max-height: calc(13px * 4 + 24px); /* 3 rows: line-height * 3 + padding */
+  overflow-y: auto;
+  line-height: 1.4;
 }
 
 input:focus, textarea:focus {
