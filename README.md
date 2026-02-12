@@ -34,13 +34,33 @@ You should now see the **Alias** extension in your toolbar (pin it from the puzz
 
 ## Using Alias
 
-### 1. Create a shortcut (“key”)
+### 1. Create a shortcut ("key")
+
+You can create shortcuts in two ways:
+
+#### Method A: Manual entry
 
 1. Click the **Alias** icon in the Chrome toolbar.
 2. In the popup:
    - **SHORTCUT**: enter something like `/email` or `/addr`.
    - **EXPANSION**: enter the text it should expand to (e.g. `user@example.com`).
 3. Press **Enter** or click **BIND KEY**.
+
+#### Method B: Recording mode (for `{{tab}}` and `{{enter}}` macros)
+
+If you want to create expansions with `{{tab}}` or `{{enter}}` macros without typing them manually:
+
+1. Click the **Alias** icon in the Chrome toolbar.
+2. Enter your **SHORTCUT** (e.g. `/signin`).
+3. **Check the RECORD checkbox** next to EXPANSION label.
+4. In the expansion field:
+   - Type your text (e.g. `abc@n3xt.com`)
+   - Press **Tab** → automatically inserts `{{tab}}`
+   - Type more text (e.g. `pass114`)
+   - Press **Enter** → automatically inserts `{{enter}}`
+5. Click **BIND KEY** to save.
+
+> When RECORD is on, Tab and Enter insert macros instead of their normal behavior. Shift+Enter still works for newlines.
 
 The shortcut appears in the **REGISTRY** list. The counter in the header shows how many active keys you have.
 

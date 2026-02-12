@@ -5,8 +5,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const expansionInput = document.getElementById('expansionInput');
   const addMacroForm = document.getElementById('addMacroForm');
   const clearAllBtn = document.getElementById('clearAllBtn');
+  const recordToggle = document.getElementById('recordToggle');
 
   let macros = [];
+  let isRecording = false;
 
   // Load macros from storage
   function loadMacros() {
@@ -153,13 +155,53 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Enter in expansion submits the form (Shift+Enter allowed for newline if needed)
+  // Recording toggle
+  if (recordToggle) {
+    recordToggle.addEventListener('change', (e) => {
+      isRecording = e.target.checked;
+    });
+  }
+
+  // Handle special keys in expansion field when recording
   expansionInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      addMacroForm.requestSubmit();
+    // If recording is ON, handle Tab and Enter specially
+    if (isRecording) {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        insertTextAtCursor(expansionInput, '{{tab}}');
+        return;
+      }
+      
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        insertTextAtCursor(expansionInput, '{{enter}}');
+        return;
+      }
+    } else {
+      // Normal behavior when not recording
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        addMacroForm.requestSubmit();
+      }
     }
   });
+
+  // Helper function to insert text at cursor position
+  function insertTextAtCursor(textarea, text) {
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const value = textarea.value;
+    
+    textarea.value = value.substring(0, start) + text + value.substring(end);
+    
+    // Move cursor after inserted text
+    const newPos = start + text.length;
+    textarea.selectionStart = newPos;
+    textarea.selectionEnd = newPos;
+    
+    // Trigger input event for any listeners
+    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+  }
 
   // Initial load
   loadMacros();
