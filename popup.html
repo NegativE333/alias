@@ -52,8 +52,30 @@
       </div>
 
     <footer>
+      <div class="footer-group">
+        <button id="exportBtn" class="btn-text">EXPORT</button>
+        <button id="importBtn" class="btn-text">IMPORT</button>
+      </div>
       <button id="clearAllBtn" class="btn-text">RESET_DATA</button>
     </footer>
+
+    <!-- Import Modal (hidden by default) -->
+    <div id="importModal" class="modal" style="display: none;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>IMPORT KEYS</h3>
+          <button id="closeModalBtn" class="btn-close">✕</button>
+        </div>
+        <textarea id="importInput" rows="10" placeholder='Paste JSON here, e.g.:
+[
+  {"shortcut": "/email", "expansion": "user@example.com"},
+  {"shortcut": "/signup", "expansion": "John{{tab}}Doe{{tab}}john@example.com"}
+]' spellcheck="false"></textarea>
+        <div class="modal-actions">
+          <button id="loadJsonBtn" class="btn-action">LOAD KEYS</button>
+        </div>
+      </div>
+    </div>
 
   </div>
 

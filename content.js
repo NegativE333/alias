@@ -155,17 +155,41 @@
 
         // Extract {{enter}} macro (if present) so we can optionally submit the form.
         const hasEnter = ENTER_MACRO_REGEX.test(finalExpansionRaw);
-        const finalExpansion = finalExpansionRaw.replace(ENTER_MACRO_REGEX, "");
+        // Remove {{enter}} from the expansion before processing
+        let finalExpansion = finalExpansionRaw.replace(ENTER_MACRO_REGEX, "");
 
         const currentValue = el.value || "";
 
         // Support {{tab}} even in fallback mode.
         const segments = finalExpansion.split(TAB_MACRO_SPLIT_REGEX);
+        
+        // Clean up any remaining {{enter}} in segments (in case regex didn't catch it)
+        for (let j = 0; j < segments.length; j++) {
+          segments[j] = segments[j].replace(ENTER_MACRO_REGEX, "").trim();
+        }
 
         // Helper for writing text into a field and notifying frameworks (overwrites existing value).
         function appendValueAndNotify(field, text) {
           if (!text || !(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) return;
+          
+          // Focus the field
+          field.focus();
+          
+          // Aggressively clear the field to overwrite autofilled content
+          const currentLength = field.value ? field.value.length : 0;
+          if (currentLength > 0) {
+            field.setSelectionRange(0, currentLength);
+            try {
+              document.execCommand("delete", false);
+            } catch (e) {
+              field.value = "";
+            }
+          }
+          
+          // Set new value
           field.value = text;
+          
+          // Dispatch events for framework compatibility
           const inputEvent = new Event("input", { bubbles: true, cancelable: true });
           field.dispatchEvent(inputEvent);
         }
@@ -217,9 +241,12 @@
         for (let i = 1; i < segments.length; i++) {
           const field = focusable[currentIndex + i];
           if (!field) break;
-          field.focus();
+          
           const isLast = i === segments.length - 1;
-          const text = segments[i] + (isLast ? triggerChar : "");
+          // Clean the segment text (already cleaned above, but ensure no extra whitespace)
+          let text = segments[i].trim();
+          text = text + (isLast ? triggerChar : "");
+          
           appendValueAndNotify(field, text);
           lastFieldUsed = field;
         }
@@ -258,15 +285,31 @@
     const replaceFrom = caretPos - shortcutLength;
     const replaceTo = caretPos;
 
-    // Helper for overwriting the entire value of a field using execCommand where possible.
-    // Helper for overwriting the entire value of a field using execCommand where possible.
+    // Helper for overwriting the entire value of a field.
+    // Directly sets the value to ensure it overwrites autofilled content.
     function insertTextAtEnd(field, text) {
       if (!text) return;
       if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) return;
-      const len = field.value ? field.value.length : 0;
-      // Select the entire existing value so the new text replaces it.
-      field.setSelectionRange(0, len);
-      document.execCommand("insertText", false, text);
+      
+      // Focus the field first
+      field.focus();
+      
+      // Use requestAnimationFrame to ensure DOM is ready, then overwrite
+      requestAnimationFrame(() => {
+        // Directly set value to overwrite any existing content (including autofill)
+        field.value = text;
+        
+        // Select all to show the new value is there, then move cursor to end
+        field.setSelectionRange(text.length, text.length);
+        
+        // Dispatch input event for framework compatibility
+        const inputEvent = new Event("input", { bubbles: true, cancelable: true });
+        field.dispatchEvent(inputEvent);
+        
+        // Also dispatch change event for some frameworks
+        const changeEvent = new Event("change", { bubbles: true, cancelable: true });
+        field.dispatchEvent(changeEvent);
+      });
     }
 
     function performExpansion(finalExpansionRaw) {
@@ -278,10 +321,16 @@
 
       // Extract {{enter}} macro (if present) so we can optionally submit the form.
       const hasEnter = ENTER_MACRO_REGEX.test(finalExpansionRaw);
-      const finalExpansion = finalExpansionRaw.replace(ENTER_MACRO_REGEX, "");
+      // Remove {{enter}} from the expansion before processing
+      let finalExpansion = finalExpansionRaw.replace(ENTER_MACRO_REGEX, "");
 
       // Check if this expansion uses the {{tab}} macro for multi-field filling.
       const segments = finalExpansion.split(TAB_MACRO_SPLIT_REGEX);
+      
+      // Clean up any remaining {{enter}} in segments (in case regex didn't catch it)
+      for (let j = 0; j < segments.length; j++) {
+        segments[j] = segments[j].replace(ENTER_MACRO_REGEX, "").trim();
+      }
 
       // No {{tab}} present: behave like a normal single-field expansion.
       if (segments.length === 1) {
@@ -321,15 +370,50 @@
         const field = focusable[currentIndex + i];
         if (!field) break;
 
-        field.focus();
         const isLastSegment = i === segments.length - 1;
-        const text = segments[i] + (isLastSegment ? triggerChar : "");
-        insertTextAtEnd(field, text);
+        // Clean the segment text (remove any remaining macros)
+        let text = segments[i].trim();
+        text = text + (isLastSegment ? triggerChar : "");
+        
+        // Use setTimeout to ensure field is ready after focus
+        setTimeout(() => {
+          // Focus the field
+          field.focus();
+          
+          // Select all existing content and delete it
+          const currentLength = field.value ? field.value.length : 0;
+          if (currentLength > 0) {
+            field.setSelectionRange(0, currentLength);
+            // Try to delete using execCommand for better compatibility
+            try {
+              document.execCommand("delete", false);
+            } catch (e) {
+              // Fallback: just clear the value
+              field.value = "";
+            }
+          }
+          
+          // Set new value (this should overwrite any remaining content)
+          field.value = text;
+          
+          // Set cursor to end
+          field.setSelectionRange(text.length, text.length);
+          
+          // Dispatch events for framework compatibility
+          const inputEvent = new Event("input", { bubbles: true, cancelable: true });
+          field.dispatchEvent(inputEvent);
+          const changeEvent = new Event("change", { bubbles: true, cancelable: true });
+          field.dispatchEvent(changeEvent);
+          
+          // If this is the last field and we have {{enter}}, trigger form submission
+          if (isLastSegment && hasEnter) {
+            setTimeout(() => {
+              triggerEnterAction(field);
+            }, 50);
+          }
+        }, i * 50); // Small delay for each field to ensure proper sequencing
+        
         lastFieldUsed = field;
-      }
-
-      if (hasEnter) {
-        triggerEnterAction(lastFieldUsed);
       }
     }
 

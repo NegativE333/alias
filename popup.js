@@ -6,6 +6,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const addMacroForm = document.getElementById('addMacroForm');
   const clearAllBtn = document.getElementById('clearAllBtn');
   const recordToggle = document.getElementById('recordToggle');
+  const exportBtn = document.getElementById('exportBtn');
+  const importBtn = document.getElementById('importBtn');
+  const importModal = document.getElementById('importModal');
+  const closeModalBtn = document.getElementById('closeModalBtn');
+  const importInput = document.getElementById('importInput');
+  const loadJsonBtn = document.getElementById('loadJsonBtn');
 
   let macros = [];
   let isRecording = false;
@@ -22,6 +28,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // Save macros to storage
   function saveMacros(newMacros, callback) {
     chrome.storage.local.set({ macros: newMacros }, () => {
+      if (chrome.runtime.lastError) {
+        alert('Error saving data: ' + chrome.runtime.lastError.message);
+        return;
+      }
       macros = newMacros;
       renderMacros();
       updateCount();
@@ -89,10 +99,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Clear all macros
   function clearAllMacros() {
-    if (!macros.length) return;
-    const confirmed = confirm(`Reset all ${macros.length} keys? This cannot be undone.`);
-    if (!confirmed) return;
-    saveMacros([]);
+    if (!macros.length) {
+      alert('No keys to reset.');
+      return;
+    }
+    
+    const countBeforeReset = macros.length;
+    
+    saveMacros([], () => {
+      alert(`All ${countBeforeReset} key(s) have been reset.`);
+    });
   }
 
   // Handle form submit (create / update alias)
@@ -144,10 +160,141 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // Clear All / Reset button
-  clearAllBtn.addEventListener('click', (e) => {
+  if (clearAllBtn) {
+    clearAllBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      clearAllMacros();
+    });
+  }
+
+  // Export button - Copy JSON to clipboard
+  exportBtn.addEventListener('click', async (e) => {
     e.preventDefault();
-    clearAllMacros();
+    
+    if (macros.length === 0) {
+      alert('No keys to export. Add some shortcuts first.');
+      return;
+    }
+
+    const jsonString = JSON.stringify(macros, null, 2);
+    
+    try {
+      await navigator.clipboard.writeText(jsonString);
+      
+      // Visual feedback
+      const originalText = exportBtn.textContent;
+      exportBtn.textContent = 'COPIED!';
+      exportBtn.style.color = 'var(--text-main)';
+      
+      setTimeout(() => {
+        exportBtn.textContent = originalText;
+        exportBtn.style.color = '';
+      }, 2000);
+    } catch (err) {
+      alert('Failed to copy. Please try again.');
+    }
   });
+
+  // Import button - Show modal
+  if (importBtn) {
+    importBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      importModal.style.display = 'flex';
+      importInput.value = '';
+      importInput.focus();
+    });
+  }
+
+  // Close modal button
+  closeModalBtn.addEventListener('click', () => {
+    importModal.style.display = 'none';
+  });
+
+  // Close modal on background click
+  importModal.addEventListener('click', (e) => {
+    if (e.target === importModal) {
+      importModal.style.display = 'none';
+    }
+  });
+
+  // Close modal on Escape key
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && importModal.style.display === 'flex') {
+      importModal.style.display = 'none';
+    }
+  });
+
+  // Load JSON button - Parse and import keys
+  if (loadJsonBtn) {
+    loadJsonBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      
+      const jsonText = importInput.value.trim();
+      
+      if (!jsonText) {
+        alert('Please paste JSON data first.');
+        return;
+      }
+
+      try {
+        const parsed = JSON.parse(jsonText);
+        
+        // Validate structure
+        if (!Array.isArray(parsed)) {
+          alert('Invalid format: JSON must be an array of objects.');
+          return;
+        }
+
+        // Validate each item
+        const isValid = parsed.every(item => 
+          item && 
+          typeof item === 'object' && 
+          typeof item.shortcut === 'string' && 
+          typeof item.expansion === 'string' &&
+          item.shortcut.startsWith('/')
+        );
+
+        if (!isValid) {
+          alert('Invalid format: Each item must have "shortcut" (starting with /) and "expansion" fields.');
+          return;
+        }
+
+        // Merge: Keep existing keys, add new ones, overwrite duplicates
+        const merged = [...macros];
+        
+        parsed.forEach(newItem => {
+          const existingIndex = merged.findIndex(m => m.shortcut === newItem.shortcut);
+          if (existingIndex !== -1) {
+            merged[existingIndex] = newItem; // Overwrite
+          } else {
+            merged.push(newItem); // Add new
+          }
+        });
+
+        // Save merged data (no confirmation needed - user can see registry before importing)
+        saveMacros(merged, () => {
+          importModal.style.display = 'none';
+          importInput.value = '';
+          
+          // Show success feedback
+          const addedCount = parsed.length;
+          const totalCount = merged.length;
+          const wasAdded = totalCount - macros.length;
+          const wasUpdated = addedCount - wasAdded;
+          
+          let successMsg = `Import complete!\n\n`;
+          if (wasAdded > 0) successMsg += `• Added: ${wasAdded} new key(s)\n`;
+          if (wasUpdated > 0) successMsg += `• Updated: ${wasUpdated} existing key(s)\n`;
+          successMsg += `\nTotal keys: ${totalCount}`;
+          
+          alert(successMsg);
+        });
+
+      } catch (err) {
+        alert('Invalid JSON format. Please check your input and try again.\n\nError: ' + err.message);
+      }
+    });
+  }
 
   // Small UX improvement: Enter in shortcut focuses expansion
   shortcutInput.addEventListener('keydown', (e) => {

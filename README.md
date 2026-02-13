@@ -144,6 +144,39 @@ Daily log – {{date}} – {{clipboard}}
 2. Click **RESET_DATA** in the footer.
 3. Confirm the dialog. All stored shortcuts are removed from `chrome.storage.local`.
 
+### Export keys (backup)
+
+1. Open the Alias popup.
+2. Click **EXPORT** in the footer.
+3. All your keys are copied to clipboard as JSON.
+4. Save this JSON to a text file for backup or sharing.
+
+Example exported JSON:
+
+```json
+[
+  {
+    "shortcut": "/email",
+    "expansion": "user@example.com"
+  },
+  {
+    "shortcut": "/signup",
+    "expansion": "John{{tab}}Doe{{tab}}john@example.com"
+  }
+]
+```
+
+### Import keys (restore)
+
+1. Open the Alias popup.
+2. Click **IMPORT** in the footer.
+3. A modal will appear with a text area.
+4. Paste your JSON data (must be an array of objects with `shortcut` and `expansion` fields).
+5. Click **LOAD KEYS**.
+6. If you have existing keys, the import will merge them (duplicates are overwritten).
+
+> Tip: You can press **Escape** to close the import modal.
+
 ---
 
 ## How It Works (High‑Level)
