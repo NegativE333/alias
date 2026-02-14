@@ -236,6 +236,10 @@ footer {
   align-items: center;
 }
 
+footer p {
+  font-size: 10px;
+}
+
 .footer-group {
   display: flex;
   gap: 12px;
